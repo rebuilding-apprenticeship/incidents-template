@@ -1,0 +1,2 @@
+# one folder per game day; at least one is needed to submit
+INC-04/*/postmortem.md

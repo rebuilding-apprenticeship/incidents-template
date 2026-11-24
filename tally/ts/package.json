@@ -1,0 +1,17 @@
+{
+  "name": "tally",
+  "version": "1.0.0",
+  "description": "A small wallet and ledger service",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts serve",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "dependencies": {
+    "fastify": "5.2.1",
+    "ioredis": "5.4.2",
+    "pg": "8.13.1"
+  }
+}

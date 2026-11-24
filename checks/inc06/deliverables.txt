@@ -1,0 +1,4 @@
+INC-06/scenario.md
+INC-06/scenario.json
+INC-06/debrief-notes.md
+INC-06/self-assessment.md

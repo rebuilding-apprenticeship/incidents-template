@@ -1,0 +1,19 @@
+{
+  // Opens this repository in a GitHub codespace (Code → Codespaces → Create codespace) with
+  // everything the game days need: Python, Node, uv, and the Postgres and Redis programs. The
+  // game-day stack runs them itself (python run.py gameday-up). No Docker needed.
+  "name": "Incidents (INC)",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  // The disk-full game day fills a small RAM disk (tmpfs), and mounting one needs this.
+  "privileged": true,
+  "hostRequirements": { "cpus": 2 },
+  "forwardPorts": [28080],
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

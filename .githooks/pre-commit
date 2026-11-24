@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Runs the current exercise's checks before each commit on an exercise branch (inc-01, inc-02, …).
+# It never blocks: you commit work in progress long before the checks pass.
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+case "$branch" in
+  inc-[0-9][0-9]) ex=$(printf '%s' "$branch" | tr 'a-z' 'A-Z') ;;
+  *) exit 0 ;;
+esac
+echo "pre-commit: running the $ex checks (they don't block this commit)"
+"$(command -v python3 || command -v python)" run.py check "$ex" || echo "pre-commit: some $ex checks fail. That's expected until you finish."
+exit 0

@@ -1,0 +1,2 @@
+# one file per postmortem read; at least one is needed to submit
+INC-05/*.md

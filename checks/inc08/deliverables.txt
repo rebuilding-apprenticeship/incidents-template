@@ -1,0 +1,2 @@
+# one file per note; at least one is needed to submit
+INC-08/*.md
