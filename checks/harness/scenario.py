@@ -34,6 +34,7 @@ PRIMITIVES: dict[str, dict[str, str]] = {
     "job": {"name": "str", "state": "onoff", "rate": "number?"},
     "traffic": {"multiplier": "number", "op": "str?"},
     "fx": {"service_ms": "number?", "concurrency": "number?"},
+    "hooks": {"slow": "strlist?", "delay_ms": "number?"},
     "changelog": {"who": "str", "what": "str", "minutes_ago": "number?"},
 }
 
@@ -118,6 +119,8 @@ def _undone(step: dict, restore: list[dict]) -> str | None:
         return None if has("traffic", lambda r: r.get("multiplier") == 1) else "traffic with multiplier 1"
     if do == "fx":
         return None if has("fx", lambda r: not r) else "fx with empty args (back to normal)"
+    if do == "hooks":
+        return None if has("hooks", lambda r: not r) else "hooks with empty args (back to normal)"
     return None
 
 

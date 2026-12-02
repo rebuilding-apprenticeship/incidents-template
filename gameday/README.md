@@ -134,6 +134,7 @@ that the injector *can* fill a disk tells you nothing about which game day you'l
 | `job` | `name`, `state`, `rate?` | `job … off` |
 | `traffic` | `multiplier`, `op?` (one kind: balance, merchant_balance, transfer, statement, quote) | `traffic {multiplier: 1}` |
 | `fx` | `service_ms?`, `concurrency?` (the FX provider's capacity) | `fx {}` |
+| `hooks` | `slow?` [owners], `delay_ms?` (those partners' webhook receivers answer slowly) | `hooks {}` |
 | `changelog` | `who`, `what`, `minutes_ago?` (backdated entries are how "a config change two hours ago" works) | |
 
 A scenario file:

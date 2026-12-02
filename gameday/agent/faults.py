@@ -18,6 +18,7 @@ which game day you'll get. Scenario files themselves stay with the facilitator.
 | job | name, state on/off, rate? | job off |
 | traffic | multiplier, op? (one kind of traffic) | traffic {multiplier: 1} |
 | fx | service_ms?, concurrency? (the FX provider's capacity; {} = normal) | fx {} |
+| hooks | slow? [owners], delay_ms? (those partners' webhook receivers answer slowly; {} = normal) | hooks {} |
 | changelog | who, what, minutes_ago? | |
 """
 
@@ -146,12 +147,19 @@ def fx(**settings):
         raise stack.StackError(f"the FX provider refused the change: {status} {data}")
 
 
+def hooks(**settings):
+    body = {k: v for k, v in settings.items() if k in ("slow", "delay_ms")}
+    status, data = stack.http("POST", f"http://127.0.0.1:{stack.PORTS['hooks']}/admin/config", body)
+    if status >= 300:
+        raise stack.StackError(f"the webhook receivers refused the change: {status} {data}")
+
+
 def changelog(who: str, what: str, minutes_ago: float = 0):
     stack.changelog(who, what, minutes_ago)
 
 
 PRIMITIVES = {f.__name__: f for f in (config, config_reset, deploy, restart, kill, fill_disk, free_disk, sql, sql_terminate,
-                                      redis, job, traffic, fx, changelog)}
+                                      redis, job, traffic, fx, hooks, changelog)}
 
 
 def run_step(step: dict) -> None:
@@ -174,6 +182,7 @@ def reset_all(say=print) -> list[str]:
             say(f"reset: {label} FAILED: {e}")
 
     attempt("FX provider at normal capacity", fx)
+    attempt("partners' webhook receivers at normal speed", hooks)
     attempt("traffic and jobs back to normal", stack.write_loadgen, json.loads(json.dumps(stack.LOADGEN_BASELINE)))
     attempt("other database sessions ended", sql_terminate)
     attempt("other teams' database users can log in", stack.psql, "ALTER ROLE reporting LOGIN; ALTER ROLE analyst LOGIN", "tally", "gameday-reset")

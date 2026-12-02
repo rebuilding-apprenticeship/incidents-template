@@ -7,6 +7,9 @@
 The FX provider has finite capacity, like a real one: `concurrency` requests are served at once,
 each taking `service_ms`; up to 200 more wait in line, and beyond that it answers 503 at once.
 POST /admin/config {"service_ms": .., "concurrency": ..} changes that (the fault injector uses it).
+
+The webhook receivers answer at once, unless some partners are slow: POST /admin/config on the
+hooks port {"slow": ["u042", ..], "delay_ms": N} makes those owners' receivers take N ms to answer.
 """
 
 from __future__ import annotations
@@ -29,6 +32,8 @@ counts: dict[tuple, int] = {}
 hist: dict[str, list] = {}
 BUCKETS = (0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30)
 RATES = {"USD": 1.0, "EUR": 0.92, "GBP": 0.79, "JPY": 151.3, "KWD": 0.307}
+HOOKS_DEFAULTS = {"slow": [], "delay_ms": 0}
+hooks_cfg = dict(HOOKS_DEFAULTS)
 
 
 def count(service: str, endpoint: str, status: int, seconds: float) -> None:
@@ -144,8 +149,19 @@ class HooksHandler(Handler):
     def do_POST(self):
         start = time.perf_counter()
         length = int(self.headers.get("content-length") or 0)
-        if length:
-            self.rfile.read(length)
+        raw = self.rfile.read(length) if length else b""
+        if self.path == "/admin/config":
+            body = json.loads(raw or b"{}")
+            with lock:
+                hooks_cfg.clear()
+                hooks_cfg.update(HOOKS_DEFAULTS)
+                hooks_cfg.update({k: v for k, v in body.items() if k in HOOKS_DEFAULTS})
+            return self.reply(200, hooks_cfg)
+        owner = self.path.split("/")[2] if self.path.startswith("/hooks/") else ""
+        with lock:
+            delay = hooks_cfg["delay_ms"] / 1000 if owner in hooks_cfg["slow"] else 0
+        if delay:
+            time.sleep(delay)  # this partner's receiver is slow to acknowledge
         ok = self.path.startswith("/hooks/") and self.headers.get("X-Tally-Signature", "").startswith("sha256=")
         count("hooks", "deliveries", 200 if ok else 400, time.perf_counter() - start)
         self.reply(200 if ok else 400, {"ok": ok})
