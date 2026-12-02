@@ -5,3 +5,6 @@ __pycache__/
 .gameday/
 gameday/state/
 node_modules/
+
+# macOS Finder files
+.DS_Store
