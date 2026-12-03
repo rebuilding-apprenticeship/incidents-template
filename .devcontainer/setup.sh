@@ -9,7 +9,7 @@ sudo apt-get update -qq
 sudo --preserve-env=DEBIAN_FRONTEND apt-get install -y -qq postgresql-common redis-server >/dev/null
 sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
 sudo --preserve-env=DEBIAN_FRONTEND apt-get install -y -qq postgresql-16 >/dev/null
-# The game-day stack runs its own Postgres and Redis (gameday/state/), so the system ones stay off.
+# The game-day stack runs its own Postgres and Redis (course/gameday/state/), so the system ones stay off.
 sudo service postgresql stop >/dev/null 2>&1 || true
 sudo service redis-server stop >/dev/null 2>&1 || true
 

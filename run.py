@@ -2,7 +2,7 @@
 
 The checks work the same on macOS, Linux and Windows. The game-day stack runs as ordinary processes
 (no Docker) on Linux or macOS: in your codespace, or on your own Mac. Needs Python 3.11+ to start;
-the checks' own tools are installed by uv (`python run.py setup`).
+the checks' own tools are installed by uv (`python run.py setup`). The game-day stack is course/gameday/.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
+COURSE = REPO / "course"  # the programme's briefs, checks, game-day stack, tally, primer and templates
 TRACK = "INC"
 
 HELP = """Usage: python run.py <command>
@@ -46,7 +47,7 @@ Running a game day (host):
   try INC-06/scenario.json          INC-06: run your own scenario now
   seal INC-06/scenario.json         INC-06: seal your scenario into a token for the host"""
 
-STUBS = {  # deliverables created from templates/ by `start`, never overwriting yours ({name}: --name)
+STUBS = {  # deliverables created from course/templates/ by `start`, never overwriting yours ({name}: --name)
     "INC-01": [("channel-log.md", "INC-01/channel-log.md"), ("reflection.md", "INC-01/reflection.md")],
     "INC-02": [("timeline-raw.md", "INC-02/scribe/timeline-raw.md"), ("timeline.md", "INC-02/scribe/timeline.md"),
                ("status-updates.md", "INC-02/comms/status-updates.md")],
@@ -83,12 +84,14 @@ def call(cmd: list[str], cwd: Path = REPO) -> int:
 
 def in_checks(*args: str, cwd: Path = REPO) -> int:
     """Run a command with the checks' Python environment."""
-    return call([uv(), "run", "--project", str(REPO / "checks"), "--quiet", *args], cwd=cwd)
+    return call([uv(), "run", "--project", str(COURSE / "checks"), "--quiet", *args], cwd=cwd)
 
 
 def gameday(*args: str) -> int:
-    """The game-day runner and toolbox: standard-library Python, run with this Python."""
-    return call([sys.executable, "-m", *args])
+    """The game-day runner and toolbox (course/gameday/): standard-library Python, run with this Python.
+    It runs from here, so paths you give it (INC-06/scenario.json) are relative to the repository."""
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in (str(COURSE), os.environ.get("PYTHONPATH")) if p)}
+    return subprocess.call([sys.executable, "-m", *args], cwd=REPO, env=env)
 
 
 def git(*args: str, check: bool = True) -> str:
@@ -112,7 +115,7 @@ def exercise(args: list[str]) -> tuple[str, list[str]]:
         if not re.fullmatch(rf"{TRACK.lower()}-\d\d", branch):
             sys.exit(f"Say which exercise, e.g. python run.py check {TRACK}-01 (you're on branch '{branch}').")
         ex, rest = branch.upper(), args
-    if not (REPO / "briefs" / f"{ex}.md").exists():
+    if not (COURSE / "briefs" / f"{ex}.md").exists():
         sys.exit(f"No exercise called {ex}. The exercises are INC-01 to INC-08 (see README.md).")
     return ex, rest
 
@@ -123,7 +126,7 @@ def started() -> list[str]:
 
 
 def checks_dir(ex: str) -> Path:
-    return REPO / "checks" / ex.lower().replace("-", "")
+    return COURSE / "checks" / ex.lower().replace("-", "")
 
 
 def option(args: list[str], name: str) -> tuple[str, list[str]]:
@@ -146,14 +149,14 @@ def one_arg(args: list[str], usage: str) -> str:
 
 
 def cmd_setup(args: list[str]) -> int:
-    for project in ("checks", "tally/py"):
-        if call([uv(), "sync", "--project", project, "--quiet", "--frozen", *(["--no-install-project"] if project == "tally/py" else [])]) != 0:
+    for project in ("course/checks", "course/tally/py"):
+        if call([uv(), "sync", "--project", project, "--quiet", "--frozen", *(["--no-install-project"] if project == "course/tally/py" else [])]) != 0:
             return fail(f"Installing {project}'s tools failed. Run `python run.py doctor` to see what's missing.")
     npm = shutil.which("npm")
     major = version(["node", "--version"], r"v(\d+)") if shutil.which("node") else None
     if npm and major and major >= 22:
-        if call([npm, "ci", "--silent", "--no-audit", "--no-fund", "--omit=dev"], cwd=REPO / "tally" / "ts") != 0:
-            return fail("npm ci in tally/ts failed.")
+        if call([npm, "ci", "--silent", "--no-audit", "--no-fund", "--omit=dev"], cwd=COURSE / "tally" / "ts") != 0:
+            return fail("npm ci in course/tally/ts failed.")
         say("Installed the TypeScript tally's dependencies.")
     else:
         say("Node 22+ not found: skipping the TypeScript tally (fine if you'll read the Python one).")
@@ -192,13 +195,13 @@ def cmd_start(args: list[str]) -> int:
             say(f"Kept {dest.relative_to(REPO).as_posix()} (already there)")
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(REPO / "templates" / template, dest)
+        shutil.copyfile(COURSE / "templates" / template, dest)
         say(f"Created {dest.relative_to(REPO).as_posix()}")
     if ex == "INC-04":
         say("Rename the folder to the game day's date if it wasn't today.")
     if ex == "INC-08":
-        say("Shadow notes stay in your company's copy of this repository (see briefs/INC-08.md).")
-    say(f"\nBrief: briefs/{ex}.md\nWhen you're ready: python run.py check {ex}")
+        say("Shadow notes stay in your company's copy of this repository (see course/briefs/INC-08.md).")
+    say(f"\nBrief: course/briefs/{ex}.md\nWhen you're ready: python run.py check {ex}")
     return 0
 
 
@@ -220,7 +223,7 @@ def cmd_check_all(args: list[str]) -> int:
 
 
 def cmd_check_ci(args: list[str]) -> int:
-    return in_checks("python", "checks/harness/ci.py")
+    return in_checks("python", "course/checks/harness/ci.py")
 
 
 def cmd_hooks(args: list[str]) -> int:
@@ -239,7 +242,7 @@ def cmd_submit(args: list[str]) -> int:
                    if f.strip() and not f.startswith("#") and not glob.glob(str(REPO / f.strip()))]
         if missing:
             return fail("Not submitted. These deliverables are missing: " + " ".join(missing)
-                        + f"\npython run.py start {ex} creates them from templates/ (see briefs/{ex}.md).")
+                        + f"\npython run.py start {ex} creates them from course/templates/ (see course/briefs/{ex}.md).")
     current = git("rev-parse", "--abbrev-ref", "HEAD")
     if current != branch:
         return fail(f"You're on '{current}'. Submit from the exercise branch: git switch {branch}")
@@ -324,7 +327,7 @@ def cmd_record(args: list[str]) -> int:
 def validate_scenario(path: str) -> bool:
     probe = ("import json, sys\nfrom harness.scenario import validate\n"
              "p = validate(json.load(open(sys.argv[1])))\nprint('\\n'.join(p)) if p else None\nsys.exit(1 if p else 0)")
-    return in_checks("python", "-c", probe, str(Path(path).resolve()), cwd=REPO / "checks") == 0
+    return in_checks("python", "-c", probe, str(Path(path).resolve()), cwd=COURSE / "checks") == 0
 
 
 def cmd_try(args: list[str]) -> int:
@@ -332,14 +335,14 @@ def cmd_try(args: list[str]) -> int:
     path = one_arg(args, "try INC-06/scenario.json")
     if not validate_scenario(path):
         return fail("Fix the scenario first (python run.py check INC-06).")
-    return gameday("gameday.agent.gameday", "try", path)
+    return gameday("gameday.agent.gameday", "try", str(Path(path).resolve()))
 
 
 def cmd_seal(args: list[str]) -> int:
     path = one_arg(args, "seal INC-06/scenario.json")
     if not validate_scenario(path):
         return fail("Fix the scenario first (python run.py check INC-06).")
-    return gameday("gameday.agent.gameday", "seal", path)
+    return gameday("gameday.agent.gameday", "seal", str(Path(path).resolve()))
 
 
 def version(cmd: list[str], pattern: str) -> int | None:
@@ -364,11 +367,11 @@ def cmd_doctor(args: list[str]) -> int:
     row(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]}", "Install Python 3.11 or newer.")
     row(shutil.which("git") is not None, "git", "Install git: https://git-scm.com/downloads")
     row(shutil.which("uv") is not None, "uv", "Install uv: https://docs.astral.sh/uv/getting-started/installation/")
-    row((REPO / "checks" / ".venv").exists(), "the checks' tools are installed", "Run: python run.py setup")
+    row((COURSE / "checks" / ".venv").exists(), "the checks' tools are installed", "Run: python run.py setup")
     if os.name == "nt":
         row(None, "Windows: the checks work here; the game-day stack doesn't. Host game days in a codespace.")
     else:
-        sys.path.insert(0, str(REPO))
+        sys.path.insert(0, str(COURSE))
         from gameday.agent import stack
         row(stack.tally_python().exists(), "tally's Python environment", "Run: python run.py setup")
         for name in ("postgres", "initdb", "psql"):
@@ -429,7 +432,20 @@ def programme_note() -> None:
         print("\nnote The programme's files have been updated since your copy. Run: python run.py update")
 
 
+def stack_running() -> bool:
+    """The game-day supervisor's pid file, wherever this copy's stack keeps its state, names a live process."""
+    for pidfile in (COURSE / "gameday" / "state" / "supervisor.pid", REPO / "gameday" / "state" / "supervisor.pid"):
+        try:
+            os.kill(int(pidfile.read_text()), 0)
+            return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
 def cmd_update(args: list[str]) -> int:
+    if stack_running() and "--dry-run" not in args:
+        return fail("The game-day stack is running. Stop it first (python run.py gameday-down), then update.")
     module, template = programme()
     if not module:
         return fail("This repository can't update itself: it was made before `python run.py update` existed, or it's an "

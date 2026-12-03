@@ -9,8 +9,8 @@ seen, and explaining it in writing.
 The system under test is **tally**, the wallet service from the verification track, run as a
 small production-like stack in one codespace: tally's API and worker, Postgres, Redis, an FX
 provider, partner webhooks, customers (a load generator), and a fault injector. They run as
-ordinary processes; there is no Docker. `gameday/README.md` explains the stack, the
-`python run.py status` dashboard and the `python run.py ops` toolbox. `tally/README.md` explains
+ordinary processes; there is no Docker. `course/gameday/README.md` explains the stack, the
+`python run.py status` dashboard and the `python run.py ops` toolbox. `course/tally/README.md` explains
 tally. (The curriculum's `ref-shop` is tally here, and its `sbx-ops` sandbox is this stack.)
 
 This is one repository for the whole track. Each exercise is a branch that you open as a pull
@@ -62,24 +62,41 @@ python run.py check INC-01            # structural checks on your deliverables
 python run.py submit INC-01           # commit, push, and print the pull-request link
 ```
 
+## Where your work goes
+
+| Yours to write and edit | |
+|---|---|
+| `INC-01/channel-log.md`, `INC-03/postmortem.md` and the rest | your timelines, roles logs, postmortems and notes, in each exercise's folder. `python run.py start` creates them from `course/templates/` |
+| `INC-04/<date>-<name>/`, `INC-05/<name>.md`, `INC-08/<name>.md` | one per game day, reading or note: `python run.py start` with `--name` creates each |
+| `INC-07/run-record.json` (and the others') | the run record. `python run.py record` copies it in after the stand-down; commit it |
+| `INC-06/scenario.json` | your own scenario, for the game day you facilitate |
+
+| Leave alone | |
+|---|---|
+| `course/` | the programme's part: the briefs, the checks, the game-day stack (`course/gameday/`), tally (`course/tally/`), the primer and the templates. If something here looks wrong, ask; don't change it |
+| `course/gameday/state/`, `.gameday/` | the running stack's data and logs, and the run record. git ignores them; `python run.py gameday-down --wipe` deletes them |
+| `run.py`, `.programme/` | the commands, and what `python run.py update` uses |
+
+`python run.py` on its own lists every command.
+
 ## Keeping up to date
 
-Now and then the programme fixes a check or clarifies a brief. `python run.py doctor` tells you when there's something new, and `python run.py update` brings it in: it changes only files you haven't touched, commits the update on `main`, and merges it into the branch you're on. Your code and write-ups are never changed; if a file you've edited also changed in the programme, it's left alone and listed. `python run.py update --dry-run` shows what it would do.
+Now and then the programme fixes a check or clarifies a brief. `python run.py doctor` tells you when there's something new, and `python run.py update` brings it in: it changes only files you haven't touched, commits the update on `main`, and merges it into the branch you're on. Your code and write-ups are never changed; if a file you've edited also changed in the programme, it's left alone and listed. `python run.py update --dry-run` shows what it would do. Stop the game-day stack first (`python run.py gameday-down`), since an update can change the stack's own files.
 
 ## Exercises
 
 | Weeks | Exercise | Brief |
 |---|---|---|
-| 6 | INC-01 · First game day (participant) | [briefs/INC-01.md](briefs/INC-01.md) |
-| 8–12 | INC-02 · Role rotation: Scribe and Comms | [briefs/INC-02.md](briefs/INC-02.md) |
-| 10–14 | INC-03 · Incident commander (supported) | [briefs/INC-03.md](briefs/INC-03.md) |
-| 8–24 | INC-04 · Postmortem author (at least twice) | [briefs/INC-04.md](briefs/INC-04.md) |
-| 6–24 | INC-05 · Postmortem reading (at least four) | [briefs/INC-05.md](briefs/INC-05.md) |
-| 22–24 | INC-06 · Facilitate a game day | [briefs/INC-06.md](briefs/INC-06.md) |
-| 20–23 | INC-07 ★ · Gate: incident commander on an unseen L3 game day | [briefs/INC-07.md](briefs/INC-07.md) |
-| any | INC-08 · Shadow notes (company mode only) | [briefs/INC-08.md](briefs/INC-08.md) |
+| 6 | INC-01 · First game day (participant) | [course/briefs/INC-01.md](course/briefs/INC-01.md) |
+| 8–12 | INC-02 · Role rotation: Scribe and Comms | [course/briefs/INC-02.md](course/briefs/INC-02.md) |
+| 10–14 | INC-03 · Incident commander (supported) | [course/briefs/INC-03.md](course/briefs/INC-03.md) |
+| 8–24 | INC-04 · Postmortem author (at least twice) | [course/briefs/INC-04.md](course/briefs/INC-04.md) |
+| 6–24 | INC-05 · Postmortem reading (at least four) | [course/briefs/INC-05.md](course/briefs/INC-05.md) |
+| 22–24 | INC-06 · Facilitate a game day | [course/briefs/INC-06.md](course/briefs/INC-06.md) |
+| 20–23 | INC-07 ★ · Gate: incident commander on an unseen L3 game day | [course/briefs/INC-07.md](course/briefs/INC-07.md) |
+| any | INC-08 · Shadow notes (company mode only) | [course/briefs/INC-08.md](course/briefs/INC-08.md) |
 
-Templates for every deliverable are in `templates/`; `primer/how-to-investigate.md` is the
+Templates for every deliverable are in `course/templates/`; `course/primer/how-to-investigate.md` is the
 one-page primer for your first game day.
 
 ## The rules, briefly
@@ -87,9 +104,9 @@ one-page primer for your first game day.
 - **AI is on during the response** (Ops may use an agent; say every suggestion in the channel as
   a hypothesis before acting on it) and **off for postmortems, reflections and the gate Q&A.**
   Nobody checks. Writing the postmortem yourself is where most of the learning is.
-- **Don't decode tokens.** They're sealed, not encrypted (`gameday/README.md` says how). Decoding one
+- **Don't decode tokens.** They're sealed, not encrypted (`course/gameday/README.md` says how). Decoding one
   turns a game day into a demo.
 - **The checks are the floor, not the grade.** They check structure: sections, timestamps, owners.
   Whether your reasoning holds is your reviewer's and facilitator's call.
-- **Don't edit `checks/`, `tally/` or `gameday/agent/`.** If you think something is wrong, say so in
+- **Don't edit `course/`.** If you think something is wrong, say so in
   your pull request, or use **Flag** on the exercise page of the website.

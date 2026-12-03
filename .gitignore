@@ -3,6 +3,9 @@ __pycache__/
 .pytest_cache/
 .ci-*.xml
 .gameday/
+course/gameday/state/
+# where the game-day stack kept its data before the programme's files moved to course/;
+# python run.py update clears it once the stack is stopped
 gameday/state/
 node_modules/
 
