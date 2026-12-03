@@ -1,6 +1,6 @@
 {
  "template": "rebuilding-apprenticeship/incidents-template",
- "version": "01839df1192c",
+ "version": "5b68eda36115",
  "files": {
   ".devcontainer/devcontainer.json": "0df6aa0ec38e4de3a0f7591a6ac0c0292a81feda2a24ebca1ffb464a55054afb",
   ".devcontainer/setup.sh": "fa5c21077d70bdaf32a2908aac00fc7d8246603689c972b01d2d5742ae005837",
@@ -8,8 +8,8 @@
   ".github/workflows/checks.yml": "40c28a487afef6195cf41b990c251b9cab8d16974ff66932a069eb460cbaa541",
   ".gitignore": "29acbdf38ac3c1b9fc31917d457ae22b1b62bc99d76d67b66c8699bee0e5bd39",
   ".programme/update.py": "01f36510847d7ab05f611de329f8baafdae7b988635263885d22eae225583b36",
-  "LICENSE": "a6cd2334f9f18d8951ab0a238c2a18b2b19289125dcab07949fc8a5f7bb5f5f5",
-  "LICENSE-CONTENT.md": "84c6e794187569e9afb556ef7e8f9cf7e97ae6acb16c0b2cc8cd0fb8893f8091",
+  "LICENSE": "99076fe6bbd3115a2a4c84adfba0dc071e4f7d681e6d1d6b33c0875fca944364",
+  "LICENSE-CONTENT.md": "a19519a00bdd9e756c0cf42249b1cb52f4949b8d06988b7841492657ca934606",
   "README.md": "e61f2475e0ce3ce53393b716f388fa0037b7a882a3b939e2c94792d00c73c6f0",
   "briefs/INC-01.md": "73155b79c0bbc947c7d37df18b75a34cc4c89f821dcba360e251204289d81f39",
   "briefs/INC-02.md": "cf652a84cfbc038f8f5a285757afe9688c3d7b53a6cab38a8c4fcae789fd6572",
